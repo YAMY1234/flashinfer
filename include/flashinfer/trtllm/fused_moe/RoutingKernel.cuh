@@ -23,6 +23,7 @@
 
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <cub/cub.cuh>
 #include <cute/arch/cluster_sm90.hpp>
 #include <type_traits>
@@ -108,6 +109,19 @@ inline CoopLaunchSMCounts getCoopLaunchSMCounts(int smCount) {
                    " must satisfy 0 <= value < SM count (", smCount, "), got ", config.reservedSms);
   int const reservedSms = static_cast<int>(config.reservedSms);
   return CoopLaunchSMCounts{smCount - reservedSms, reservedSms};
+}
+
+static constexpr char kCooperativeRoutingEnv[] = "FLASHINFER_TRTLLM_MOE_ROUTING_COOP";
+
+// A cooperative launch starts only once all its CTAs fit on the GPU, so it waits behind any kernel
+// that holds SMs meanwhile (e.g. a pipeline-parallel send/recv spinning on its peer). The
+// multi-kernel histogram + offsets path has no such wait; the cooperative path is opt-in.
+inline bool cooperativeRoutingEnabled() {
+  static bool const enabled = [] {
+    char const* env = std::getenv(kCooperativeRoutingEnv);
+    return env != nullptr && std::strcmp(env, "1") == 0;
+  }();
+  return enabled;
 }
 
 inline void logCoopLaunchSMCounts(CoopLaunchSMCounts const& counts) {

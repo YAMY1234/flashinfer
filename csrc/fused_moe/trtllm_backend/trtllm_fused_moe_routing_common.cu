@@ -115,8 +115,8 @@ void runPostTopKPipeline(DataType const& data, void* stream) {
     // Requires SM90+ (grid-sync), numExperts <= 1024.
     // Note: NumTop8Experts is used for template instantiation but does NOT limit runtime topK —
     // the coop kernel uses hardcoded MaxExpandedIdxPerThread=64 and runtime params.mTopK.
-    bool const canUseCoop = (smMajor >= 9) && (data.mNumExperts <= 1024) &&
-                            (data.mPtrPermutedIdxSize != nullptr) &&
+    bool const canUseCoop = cooperativeRoutingEnabled() && (smMajor >= 9) &&
+                            (data.mNumExperts <= 1024) && (data.mPtrPermutedIdxSize != nullptr) &&
                             (data.mPtrExpertCounts != nullptr);
     bool useCoop = false;
     CoopLaunchSMCounts coopLaunchSMCounts{0, 0};
