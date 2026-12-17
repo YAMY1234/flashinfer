@@ -1793,8 +1793,8 @@ void run(Data const& data, void* stream) {
         " for the active routing policy (large-batch path; see preceding warning). "
         "Add a matching Tier<E, K> to (Histogram)PolicyTraits in RoutingCustomPolicy.cuh.");
 
-    bool const canUseCoop =
-        (smMajor >= 9) && (data.mNumExperts <= 1024) && (data.mPtrPermutedIdxSize != nullptr);
+    bool const canUseCoop = cooperativeRoutingEnabled() && (smMajor >= 9) &&
+                            (data.mNumExperts <= 1024) && (data.mPtrPermutedIdxSize != nullptr);
     bool useCoop = false;
     CoopLaunchSMCounts coopLaunchSMCounts{0, 0};
     int numBlocksCoop = 0;

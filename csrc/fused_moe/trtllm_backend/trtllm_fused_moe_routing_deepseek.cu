@@ -600,7 +600,7 @@ void run(Data& data, void* stream) {
       int const numBlocksCoop = coopLaunchSMCounts.moeSms;
       int const maxTokensCoop = (numBlocksCoop * numThreadsHist * 64) / data.mTopK;
 
-      if (data.mNumTokens <= maxTokensCoop) {
+      if (cooperativeRoutingEnabled() && data.mNumTokens <= maxTokensCoop) {
         logCoopLaunchSMCounts(coopLaunchSMCounts);
         launchCoopKernel(data, numBlocksCoop, numThreadsHist, stream);
       } else {
